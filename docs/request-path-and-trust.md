@@ -68,7 +68,7 @@ The patterns were tested against the paths ordinary clients use (content request
 
 ## The proxy's own settings
 
-- **TLS:** a Let's Encrypt wildcard certificate, issued by DNS challenge through Cloudflare, so no inbound port is needed for issuing it either. TLS 1.2 minimum, strict SNI, ECDHE with AEAD cipher suites only, X25519 then P-256.
+- **TLS:** a Let's Encrypt wildcard certificate, issued by DNS challenge through Cloudflare, so no inbound port is needed for issuing it either ([renew-and-reload](https://github.com/zacharyrichter/renew-and-reload) covers the same method for the rest of the lab). TLS 1.2 minimum, strict SNI, ECDHE with AEAD cipher suites only, X25519 then P-256.
 - **Header aliases:** `aliasHeadersStrategy: delete` drops request headers whose names alias another header (`X_Foo` or `X.Foo` for `X-Foo`). Some backends normalise those names to the dashed form, which would let a client slip a header past a rule that only looks for the dashed one.
 - **Dashboard:** off.
 - **Logs:** `access.log` is JSON, covers statuses 200 to 599, and drops every request header except `Cf-Connecting-Ip`. CrowdSec reads this file. `traefik.log` is rotated by Traefik itself.
