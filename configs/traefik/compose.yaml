@@ -6,6 +6,7 @@ services:
     volumes:
       - "./config/:/etc/traefik/:ro"
       - "/opt/appdata/traefik/:/opt/appdata/traefik/"
+      # The CrowdSec bouncer plugin's source, vendored in the stacks repo (not copied here)
       - "./plugins-local/:/plugins-local/:ro"
     networks:
       warptunnel:

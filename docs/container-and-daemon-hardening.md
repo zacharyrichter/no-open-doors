@@ -13,7 +13,7 @@ The goal is that a compromised container finds as little as possible to work wit
 
 Every container above also has `restart: unless-stopped`.
 
-The management agent is the honest exception. Anything that holds the Docker socket can start a privileged container and own the host, so further restrictions on the agent would be decoration. Instead it is made hard to *reach*: one source address, one key, and a port filtered at four layers ([segmentation-and-host-firewall.md](segmentation-and-host-firewall.md#the-one-published-port)).
+The management agent is the honest exception. Anything that holds the Docker socket can start a privileged container and own the host, so further restrictions on the agent would be decoration. Instead it is made hard to *reach*: one source address, one key, and a port filtered at four layers ([segmentation-and-host-firewall.md](segmentation-and-host-firewall.md#four-layers-on-the-management-port)).
 
 When a hardened container won't start, its log names the path or capability it needed. The fix is to grant exactly that, and to add a row to the table above saying why.
 

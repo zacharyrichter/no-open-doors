@@ -1,5 +1,6 @@
 http:
-  ## ROUTERS: one per app, plus a higher-priority one that matches only the login paths ##
+  ## ROUTERS: one per app, a higher-priority one that matches only the login paths,
+  ## and a higher one still that refuses the app's admin-only API from outside ##
   routers:
     app-a:
       entryPoints:
@@ -18,7 +19,7 @@ http:
       middlewares:
         - auth-chain
 
-    # App A's admin-only API (every endpoint here requires an administrator in the app itself),
+    # App A's admin-only API (every endpoint here requires an administrator in App A itself),
     # blocked on the public URL - administration happens internally only.
     app-a-admin-block:
       entryPoints:
@@ -52,7 +53,7 @@ http:
       middlewares:
         - auth-chain
 
-    # App B's settings API (admin-only in the app), blocked on the public URL - administration
+    # App B's settings API (admin-only in App B), blocked on the public URL - administration
     # happens internally only. The three settings endpoints regular users need stay reachable.
     app-b-admin-block:
       entryPoints:
@@ -70,13 +71,14 @@ http:
     app-a:
       loadBalancer:
         servers:
-          - url: http://10.0.50.80:8096
+          - url: http://10.0.55.2:8096
         passHostHeader: true
     app-b:
       loadBalancer:
         servers:
-          - url: http://10.0.50.85:5055
+          - url: http://10.0.55.3:5055
         passHostHeader: true
+
   ## MIDDLEWARES ##
   middlewares:
     # CrowdSec bouncer plugin - first in every chain so banned IPs are rejected before anything else.
@@ -85,7 +87,7 @@ http:
     # enforcing the last known bans if CrowdSec is down, instead of blocking all traffic.
     # AppSec (WAF): every request is also checked by CrowdSec's AppSec listener. Whether a match blocks is
     # decided in CrowdSec (its acquis.d/appsec.yaml). The three *Block: false settings fail open, so an AppSec
-    # outage, error or unbufferable body (some clients) lets the request through instead of a 403.
+    # outage, error or unbufferable body (some streaming clients) lets the request through instead of a 403.
     crowdsec-bouncer:
       plugin:
         bouncer:
@@ -122,7 +124,7 @@ http:
           X-Forwarded-For: ""
           X-Forwarded-Host: ""
           X-Forwarded-Proto: "https"
-    general-rate-limit:          # for normal traffic - per client IP
+    general-rate-limit:          # for normal browsing/streaming - per client IP
       rateLimit:
         average: 100
         burst: 50

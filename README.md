@@ -42,7 +42,7 @@ Both apps are administered only from inside my network, so their admin APIs are 
 
 ## Segmented, with two firewalls
 
-The firewall lets the VM reach only the specific backends and services it needs, plus the internet. Anything that wants to connect *into* the VM has to come from my management network. On the host itself, `ufw` is a second layer, and this is the only virtual machine in my lab that has one, because it is the only one facing the internet. Details: [segmentation-and-host-firewall.md](docs/segmentation-and-host-firewall.md).
+The firewall lets the VM reach only the specific backends and services it needs, plus the internet. Anything that wants to connect *into* the VM has to come from my management network, except one backend's sign-in checks against a directory service on the VM, which are allowed from that backend's address and to that one port only. On the host itself, `ufw` is a second layer, and this is the only virtual machine in my lab that has one, because it is the only one facing the internet. Details: [segmentation-and-host-firewall.md](docs/segmentation-and-host-firewall.md).
 
 ## Containers get the least they need
 
@@ -55,8 +55,8 @@ Read-only filesystems, no Linux capabilities, and `no-new-privileges` on every c
 ## What this doesn't solve
 
 - **Cloudflare sees the traffic.** A tunnel moves trust, it doesn't remove it. Cloudflare terminates TLS for the public names.
-- **A compromise of the VM can still reach its two backends.** The firewall limits the VM to exactly those two services on the apps network, and the apps' own logins are what protect them from there.
-- **The Docker socket agent is root-equivalent.** Management needs it. It is reachable only from one host, by one key, and the port is filtered at four layers ([segmentation-and-host-firewall.md](docs/segmentation-and-host-firewall.md#the-one-published-port)).
+- **A compromise of the VM can still reach its two backends.** The firewall limits the VM to exactly those two services on the backends network, and the apps' own logins are what protect them from there.
+- **The Docker socket agent is root-equivalent.** Management needs it. It is reachable only from one host, by one key, and the port is filtered at four layers ([segmentation-and-host-firewall.md](docs/segmentation-and-host-firewall.md#four-layers-on-the-management-port)).
 - **Secrets are kept in a private Git repository.** The stacks' environment files and the tunnel credentials are committed to a private repo so a rebuild is quick. That is an accepted trade-off; none of those files are in this repo.
 - **Bans start at four hours and grow.** Each new ban for the same source lasts four hours longer than the last. A one-off false positive fixes itself in four hours; a source that keeps coming back stays out longer each time.
 - **Native apps can't show a challenge.** A TV or phone app that gets the Turnstile check just fails, the same as a ban. Passing the check once in a browser on the same network lets the whole address back in, and the challenge page says so.
@@ -68,7 +68,7 @@ Read-only filesystems, no Linux capabilities, and `no-new-privileges` on every c
 | [`docs/system-diagram.md`](docs/system-diagram.md) | The request path and the network zones |
 | [`docs/request-path-and-trust.md`](docs/request-path-and-trust.md) | The tunnel, the proxy, the trusted header, the middleware chains and the admin blocks |
 | [`docs/edge-detection-crowdsec.md`](docs/edge-detection-crowdsec.md) | Parser, scenario, AppSec, profiles, the bouncer plugin, and the ban and challenge pages |
-| [`docs/segmentation-and-host-firewall.md`](docs/segmentation-and-host-firewall.md) | The OPNsense rules, `ufw`, and the `DOCKER-USER` rule |
+| [`docs/segmentation-and-host-firewall.md`](docs/segmentation-and-host-firewall.md) | The OPNsense rules, `ufw`, and the `DOCKER-USER` rules |
 | [`docs/container-and-daemon-hardening.md`](docs/container-and-daemon-hardening.md) | Per-container settings, and the Docker daemon settings only dmz needs |
 | [`docs/rebuild.md`](docs/rebuild.md) | Rebuilding the VM, and checking it afterwards |
 | [`docs/postmortem-the-logrotate-that-stopped-traefik.md`](docs/postmortem-the-logrotate-that-stopped-traefik.md) | The `docker kill` incident |

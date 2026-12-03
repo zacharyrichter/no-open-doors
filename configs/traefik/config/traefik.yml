@@ -32,7 +32,7 @@ providers:
 experimental:
   localPlugins:
     bouncer:
-      # Version of the vendored source in ./plugins-local. Renovate bumps this line and re-copies the source.
+      # Version of the vendored source. Renovate bumps this line and re-copies the source.
       # renovate: datasource=github-releases depName=maxlerebourg/crowdsec-bouncer-traefik-plugin version=<pinned-version>
       moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
 

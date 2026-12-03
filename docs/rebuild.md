@@ -56,7 +56,7 @@ docker exec crowdsec cscli bouncers list    # one entry, traefik-plugin, at Trae
 docker exec crowdsec cscli metrics show appsec
 docker exec crowdsec cscli simulation status
 
-# The management port is filtered, and the RETURN counter rises while the management host is connected
+# Both published ports are filtered; each RETURN counter rises while its allowed source is connected
 sudo iptables -L DOCKER-USER -v -n
 
 # Host firewall: only the two SSH rules
@@ -76,6 +76,6 @@ From outside the network: the public name loads, a new line appears at the end o
 
 - **A stack change breaks something.** Revert the file in the stacks repository and redeploy.
 - **A container won't start after hardening.** Its log names the path or capability it needed. Revert, then record the exception in the hardening table.
-- **The `DOCKER-USER` rules break the management tool.** Remove the `:DOCKER-USER` line and the two `-A DOCKER-USER` lines (with their comment) from `/etc/ufw/after.rules`, then `sudo ufw reload`.
+- **The `DOCKER-USER` rules break the management tool.** Remove the `:DOCKER-USER` line and the `-A DOCKER-USER` lines (with their comments) from `/etc/ufw/after.rules`, then `sudo ufw reload`.
 - **A container doesn't come back after a Docker restart, and Docker's log has no error.** Docker skips an `unless-stopped` container it has recorded as stopped by hand, which `docker stop`, `docker kill` and any script that calls them all do. Redeploy the stack and the new container starts clean. See [the postmortem](postmortem-the-logrotate-that-stopped-traefik.md).
-- **An app is unreachable from outside.** Check, in order: the cloudflared logs (is the tunnel registered?), Traefik's own log, whether CrowdSec has banned your address (`cscli decisions list`), and the firewall rules from the DMZ to the apps network.
+- **An app is unreachable from outside.** Check, in order: the cloudflared logs (is the tunnel registered?), Traefik's own log, whether CrowdSec has banned your address (`cscli decisions list`), and the firewall rules from the DMZ to the backends network.
