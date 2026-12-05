@@ -109,7 +109,7 @@ The bouncer is a Traefik plugin ([crowdsec-bouncer-traefik-plugin](https://githu
 
 Traefik can download plugins when it starts. Here it doesn't: the plugin's source is copied into the stacks repository and mounted read-only. If the plugin catalogue were unreachable at start-up, Traefik would disable plugins, and every router that uses the bouncer would fail. With a local copy, a restart doesn't depend on anything outside my network.
 
-Updates still arrive on their own. A comment in [`traefik.yml`](../configs/traefik/config/traefik.yml) records the plugin version. Renovate watches the plugin's releases against that line, and when there's a new one its pull request also re-copies the plugin's source at the new release tag. The Renovate server allows that copy step and nothing else: three exact commands, with only a plain version tag accepted.
+Updates still arrive on their own. A comment in [`traefik.yml`](../configs/traefik/config/traefik.yml) records the plugin version. Renovate watches the plugin's version tags against that line, and when there's a new one its pull request also re-copies the plugin's source at the new tag. It watches tags rather than GitHub releases because the project tags every version but doesn't publish a release for each one: with a releases lookup, Renovate's newest known version was older than the one in use, so it never offered an update. The Renovate server allows that copy step and nothing else: three exact commands, with only a plain version tag accepted.
 
 Plugins only load when Traefik starts, so the Traefik stack is set to stop and recreate its container on every deploy. Merging the update and deploying is then a single step that can't be half-done.
 

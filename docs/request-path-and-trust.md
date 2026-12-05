@@ -7,8 +7,8 @@ visitor → Cloudflare edge → cloudflared (outbound tunnel, dialled from dmz)
         → https://traefik:443 on a private Docker network
         → Traefik router + middleware chain (CrowdSec bouncer plugin first)
         → backend over the firewall's DMZ → BACKENDS rules
-             app-a.example.net    → http://10.0.55.2:8096    (App A)
-             app-b.example.net    → http://10.0.55.3:5055    (App B)
+             app-a.example.net    → http://10.0.55.2:8096   (App A)
+             app-b.example.net    → http://10.0.55.3:5055   (App B)
 ```
 
 `cloudflared` sends *everything* to `https://traefik:443` and sets `originServerName` to one of the names the wildcard certificate covers. Traefik is configured with strict SNI, so a handshake that carries a name it has no certificate for is refused. Setting the origin name once, in the tunnel's ingress rule, is what makes the tunnel's own connection acceptable ([`cloudflared/config/config.yml`](../configs/cloudflared/config/config.yml)).

@@ -33,7 +33,8 @@ experimental:
   localPlugins:
     bouncer:
       # Version of the vendored source. Renovate bumps this line and re-copies the source.
-      # renovate: datasource=github-releases depName=maxlerebourg/crowdsec-bouncer-traefik-plugin version=<pinned-version>
+      # github-tags, not github-releases: upstream tags new versions without publishing GitHub Releases.
+      # renovate: datasource=github-tags depName=maxlerebourg/crowdsec-bouncer-traefik-plugin version=<pinned-version>
       moduleName: "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
 
 api:
