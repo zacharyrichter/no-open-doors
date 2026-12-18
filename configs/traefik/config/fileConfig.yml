@@ -207,19 +207,15 @@ http:
           - securityHeaders
           - compress
 
-# Only use secure ciphers - https://ssl-config.mozilla.org/
+# TLS 1.3 only, with hybrid post-quantum key exchange only. The only client of this entry point is
+# cloudflared (visitors' devices connect to Cloudflare's edge, never here), and it offers
+# X25519MLKEM768 by default. TLS 1.3's cipher suites are fixed by Go and can't be configured, so
+# there is no cipherSuites list. If cloudflared ever stops offering the hybrid group, every app goes
+# down: add X25519 back after it to restore a classical fallback.
 tls:
   options:
     default:
-      minVersion: VersionTLS12
+      minVersion: VersionTLS13
       sniStrict: true
       curvePreferences:
-        - X25519
-        - CurveP256
-      cipherSuites:
-        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
-        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
-        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
-        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
-        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
-        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - X25519MLKEM768
