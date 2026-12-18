@@ -8,7 +8,9 @@ services:
         required: true
     networks:
       - "warptunnel"
-    command: "tunnel --no-autoupdate --config /home/nonroot/.cloudflared/config.yml run ${UUID}"
+    # QUIC only, and post-quantum key exchange only: no fallback to classical key exchange.
+    # This applies to the tunnel to Cloudflare, never to visitors' devices.
+    command: "tunnel --no-autoupdate --config /home/nonroot/.cloudflared/config.yml run --protocol quic --post-quantum ${UUID}"
     volumes:
       - "./config:/home/nonroot/.cloudflared/:ro"
     read_only: true

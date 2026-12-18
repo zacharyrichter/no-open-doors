@@ -11,7 +11,28 @@ visitor → Cloudflare edge → cloudflared (outbound tunnel, dialled from dmz)
              app-b.example.net    → http://10.0.55.3:5055   (App B)
 ```
 
+## Before the tunnel
+
+Cloudflare's own rules see every request first, and on the free plan they are a coarse filter rather than the main defence:
+
+| Rule | Effect |
+|---|---|
+| Hostname allowlist | A custom rule blocks any request whose host isn't one of the apps' names. The bare domain and any guessed name get a 403 from Cloudflare |
+| Country | A custom rule blocks requests from outside the country the users live in |
+| AI crawlers | Blocked by user agent |
+| Login rate limit | The free plan's one rate-limiting rule, on App A's login endpoint, per IP. The other logins are covered by CrowdSec on the VM |
+| Managed rules | Cloudflare's free managed ruleset |
+| Client-side security | Cloudflare records the scripts the apps' pages load and flags new or malicious ones |
+
+At the edge, visitors need TLS 1.3, HSTS is sent for the domain and its subdomains, and the zone has DNSSEC and a CAA record.
+
+A new hostname therefore needs three changes: a DNS record, a router on the proxy, and its name added to the allowlist rule.
+
+## The tunnel
+
 `cloudflared` sends *everything* to `https://traefik:443` and sets `originServerName` to one of the names the wildcard certificate covers. Traefik is configured with strict SNI, so a handshake that carries a name it has no certificate for is refused. Setting the origin name once, in the tunnel's ingress rule, is what makes the tunnel's own connection acceptable ([`cloudflared/config/config.yml`](../configs/cloudflared/config/config.yml)).
+
+The tunnel connects over QUIC and only with post-quantum key exchange ([`cloudflared/compose.yaml`](../configs/cloudflared/compose.yaml)). It holds only its own credentials file: the account-wide certificate from `cloudflared tunnel login` isn't needed to run a tunnel and isn't kept on the VM.
 
 ## Why nothing but the tunnel can reach the proxy
 

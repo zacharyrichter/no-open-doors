@@ -18,6 +18,12 @@ The usual design opens a port on the router and forwards it to a server. This on
 
 That removes three things at once: the home IP address is never published, the router has no port forwards to misconfigure, and there is no listener on the internet side of my network to scan.
 
+The tunnel runs from its own credentials file and nothing else. The account-wide certificate that `cloudflared tunnel login` creates, which can create, reroute and delete tunnels, isn't kept on the VM; the rare management command is run from a workstation, and that certificate is deleted afterwards. The tunnel also refuses anything but post-quantum key exchange to Cloudflare. That connection never reaches a visitor's device, so it can't lock out an older client.
+
+## Filter at Cloudflare, before the tunnel
+
+The cheapest request to handle is one that never arrives. Cloudflare's own rules run first: anything addressed to a hostname other than the apps' is blocked, so scanners trying the bare domain or made-up names stop there. So is traffic from outside the country my users live in, and AI crawlers. One login endpoint is rate limited, and Cloudflare's managed ruleset and client-side script monitoring are on. The free plan's rules are coarse, which is why the real detection is the next layer, but they take most of the noise out before it costs the VM anything. Details: [request-path-and-trust.md](docs/request-path-and-trust.md#before-the-tunnel).
+
 ## One reverse proxy, and nothing can reach it but the tunnel
 
 Traefik listens on 443 *inside a private Docker network* and publishes no web port on the host. The only thing that hands it visitors' requests is `cloudflared`. A visitor can't skip the tunnel, and neither can anything on my LAN.
